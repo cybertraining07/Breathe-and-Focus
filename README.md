@@ -1,10 +1,22 @@
 # Breathe & Focus
 
-A camera-based breathing and focus experience built with Electron and the SmartSpectra SDK. The application connects to a camera, displays a live preview, and presents breathing measurements and signal feedback when the SDK provides them.
+A desktop wellness and technology demonstration built with Electron and the SmartSpectra SDK. Breathe & Focus combines a camera-based breathing-signal experience with a separate guided breathing exercise. The camera experience displays a live preview and presents breathing measurements and signal feedback when the SDK provides them.
 
-> **Important:** Breathe & Focus is a wellness and technology demonstration, not a medical device. Its measurements are dependent on camera conditions and SDK output and should not be used for diagnosis or treatment.
+> **Important:** Breathe & Focus is not a medical device. Guided breathing is a general wellness exercise, and camera-based measurements depend on camera conditions and SDK output. Neither should be used for diagnosis or treatment.
 
 ## Features
+
+### Guided breathing exercise
+
+- Independent guided breathing session that does not require camera access or SmartSpectra processing.
+- Animated visual pacing: 4 seconds to inhale and 6 seconds to exhale, with no breath holds.
+- Two-minute session countdown.
+- Start, pause, resume, and stop/reset controls.
+- On-screen wellness guidance to breathe comfortably and stop if dizziness or discomfort occurs.
+
+The guided exercise provides pacing cues only. It does not detect, measure, or verify the user's actual breathing.
+
+### Camera-based experience
 
 - Electron desktop application with a dedicated main and renderer process.
 - Live camera preview with start, stop, and device-readiness controls.
@@ -26,10 +38,10 @@ A camera-based breathing and focus experience built with Electron and the SmartS
 
 - Windows, macOS, or Linux desktop environment supported by Electron.
 - Node.js and npm.
-- A compatible camera.
-- A valid SmartSpectra API key.
+- A compatible camera for the camera-based experience.
+- A valid SmartSpectra API key for SDK functionality.
 
-The current camera capture request targets an ideal resolution of 1280 × 720 and an ideal frame rate of 30 FPS. Actual negotiated settings depend on the camera, drivers, operating system, and SDK processing requirements.
+The current camera capture request targets an ideal resolution of 1280 × 720 and an ideal frame rate of 30 FPS. Actual negotiated settings depend on the camera, drivers, operating system, and SDK processing requirements. The guided breathing exercise can be used independently of the camera and API key.
 
 ## Getting started
 
@@ -62,6 +74,8 @@ SMARTSPECTRA_API_KEY=your_actual_api_key
 ```
 
 Keep the `.env` file private. It is excluded from Git by `.gitignore`. Do not commit or publish your API key.
+
+The guided breathing exercise does not require this API key.
 
 ### 4. Start the application
 
@@ -110,6 +124,7 @@ These figures describe the external webcam test only. They are not a measurement
 - Camera performance varies by device, lighting, drivers, and system load.
 - The requested camera resolution and frame rate are ideal constraints; the browser/Electron camera stack negotiates the actual settings.
 - Breathing rate and confidence remain unavailable until the SDK supplies measurements.
+- The guided breathing exercise provides timed visual instructions; it does not measure actual breathing.
 - The current device reports no built-in microphone or speaker in the external webcam benchmark. The app currently requests video only (`audio: false`).
 - The device-readiness control currently provides a session-start prompt; live camera validation is received after a session begins.
 - This project does not provide medical advice or clinically validated measurements.
@@ -120,6 +135,7 @@ These figures describe the external webcam test only. They are not a measurement
 Breathe-and-Focus/
 ├── index.html
 ├── styles.css
+├── breathing.js
 ├── main.cjs
 ├── renderer.js
 ├── camera-test.html
@@ -135,8 +151,9 @@ Breathe-and-Focus/
 
 - Electron renderer context isolation is enabled and Node.js integration is disabled.
 - Camera permission is handled by the Electron main process for the local application.
-- Camera access is requested when a session is started.
+- Camera access is requested when a camera session is started.
 - The app requests video without audio.
+- The guided breathing exercise runs locally in the renderer and does not request camera access.
 - Keep API credentials in the local `.env` file and never commit secrets.
 
 Review the SmartSpectra SDK's own data-handling and privacy documentation before using it with sensitive environments or users.
