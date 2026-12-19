@@ -126,6 +126,52 @@
       </p>
     </section>
 
+    <section id="guided-breathing-section" class="panel breathing-panel">
+      <div class="breathing-heading">
+        <p class="eyebrow">MINDFUL MOMENT</p>
+        <h3>Guided breathing</h3>
+        <p class="muted">A gentle breathing exercise, independent of camera measurements.</p>
+      </div>
+
+      <div class="breathing-exercise">
+        <div class="breathing-orb" id="breathing-orb">
+          <span id="breathing-phase">Ready</span>
+        </div>
+        <div class="breathing-details">
+          <p class="eyebrow">TIME REMAINING</p>
+          <div id="breathing-timer" class="breathing-timer">02:00</div>
+          <p id="breathing-instruction" class="muted">
+            Follow the circle at a comfortable pace.
+          </p>
+        </div>
+      </div>
+
+      <div class="breathing-pattern">
+        <span><strong>4 seconds</strong> inhale</span>
+        <span class="pattern-separator">·</span>
+        <span><strong>6 seconds</strong> exhale</span>
+        <span class="pattern-separator">·</span>
+        <span>No breath holds</span>
+      </div>
+
+      <div class="breathing-actions">
+        <button id="breathing-start" class="button button-primary">
+          Start exercise
+        </button>
+        <button id="breathing-pause" class="button button-secondary" disabled>
+          Pause
+        </button>
+        <button id="breathing-stop" class="button button-stop" disabled>
+          Stop
+        </button>
+      </div>
+
+      <p class="breathing-disclaimer">
+        Breathe gently and naturally. Do not force deep breaths. Stop if you
+        feel dizzy or uncomfortable. This exercise is for general wellness,
+        not medical treatment or measurement.
+      </p>
+    </section>
     <footer>
       <p>
         Breathe & Focus is a wellness and technology demonstration, not a
@@ -136,5 +182,7 @@
   </main>
 
   <script src="./dist/renderer.bundle.js"></script>
+  <script src="./breathing.js"></script>
 </body>
 </html>
+

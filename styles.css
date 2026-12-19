@@ -203,3 +203,120 @@ footer p { max-width: 520px; margin-bottom: 0; }
   .metrics-column { grid-template-columns: repeat(2, 1fr); }
   .signal-panel { grid-column: span 2; }
 }
+
+/* Independent guided breathing exercise */
+.breathing-panel {
+  margin-top: 24px;
+  padding: 28px;
+}
+
+.breathing-heading {
+  text-align: center;
+}
+
+.breathing-heading h3 {
+  margin: 8px 0;
+}
+
+.breathing-exercise {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 55px;
+  padding: 32px 12px;
+  flex-wrap: wrap;
+}
+
+.breathing-orb {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #9de8d5, #318f82 70%);
+  color: #102b2b;
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: 0 0 35px rgba(90, 196, 171, 0.2);
+  transform: scale(0.82);
+  transition-property: transform, box-shadow;
+  transition-timing-function: ease-in-out;
+}
+
+.breathing-orb.inhale {
+  transform: scale(1.22);
+  box-shadow: 0 0 55px rgba(90, 196, 171, 0.4);
+}
+
+.breathing-orb.exhale {
+  transform: scale(0.82);
+  box-shadow: 0 0 25px rgba(90, 196, 171, 0.15);
+}
+
+.breathing-orb.complete {
+  transform: scale(1);
+  background: radial-gradient(circle at 35% 30%, #b7e8ce, #438c70 70%);
+}
+
+.breathing-details {
+  min-width: 180px;
+  text-align: center;
+}
+
+.breathing-timer {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin: 8px 0;
+}
+
+.breathing-pattern {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--muted, #aab8b5);
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+
+.breathing-pattern strong {
+  color: inherit;
+}
+
+.pattern-separator {
+  opacity: 0.5;
+}
+
+.breathing-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.breathing-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.breathing-disclaimer {
+  max-width: 650px;
+  margin: 22px auto 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted, #aab8b5);
+}
+
+@media (max-width: 650px) {
+  .breathing-exercise {
+    gap: 30px;
+  }
+
+  .breathing-panel {
+    padding: 20px;
+  }
+}
