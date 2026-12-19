@@ -1,0 +1,140 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:;"
+  >
+  <title>Breathe & Focus</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">SMARTSPECTRA · WELLNESS EXPERIENCE</p>
+        <h1>Breathe <span>&</span> Focus</h1>
+      </div>
+      <div class="privacy-label">
+        <span class="privacy-dot"></span>
+        Camera processing
+      </div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">YOUR MOMENT OF CLARITY</p>
+      <h2>Pause. Breathe. Refocus.</h2>
+      <p class="muted">
+        Settle into a comfortable position and allow the camera to assess
+        whether your breathing signal can be measured.
+      </p>
+    </section>
+
+    <section class="dashboard">
+      <div class="camera-panel panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">LIVE CAMERA</p>
+            <h3>Camera preview</h3>
+          </div>
+          <span id="camera-indicator" class="status-pill">Not started</span>
+        </div>
+
+        <div class="video-frame">
+          <video id="camera-preview" autoplay muted playsinline></video>
+          <div id="camera-placeholder" class="camera-placeholder">
+            <div class="camera-symbol">◉</div>
+            <p>Your camera preview will appear here.</p>
+            <small>Camera access is requested when you start.</small>
+          </div>
+        </div>
+
+        <div class="camera-actions">
+          <button id="readiness-button" class="button button-secondary">
+            Check device readiness
+          </button>
+          <button id="start-button" class="button button-primary">
+            Start session
+          </button>
+          <button id="stop-button" class="button button-stop" disabled>
+            Stop
+          </button>
+        </div>
+      </div>
+
+      <div class="metrics-column">
+        <div class="panel metric-panel">
+          <p class="eyebrow">BREATHING RATE</p>
+          <div class="metric-value">
+            <span id="breathing-rate">—</span>
+            <span class="metric-unit">breaths/min</span>
+          </div>
+          <p id="rate-description" class="muted">
+            Waiting for an actual SDK measurement.
+          </p>
+        </div>
+
+        <div class="panel metric-panel">
+          <p class="eyebrow">MEASUREMENT CONFIDENCE</p>
+          <div class="metric-value">
+            <span id="confidence">—</span>
+            <span class="metric-unit">%</span>
+          </div>
+          <p id="confidence-description" class="muted">
+            Confidence appears when the SDK provides it.
+          </p>
+        </div>
+
+        <div class="panel metric-panel signal-panel">
+          <p class="eyebrow">SIGNAL STATUS</p>
+          <h3 id="signal-status">Waiting</h3>
+          <p id="signal-description" class="muted">
+            Start a session to check the live signal.
+          </p>
+          <div class="signal-details">
+            <div>
+              <span class="detail-label">Chest samples</span>
+              <strong id="chest-samples">0</strong>
+            </div>
+            <div>
+              <span class="detail-label">Abdominal samples</span>
+              <strong id="abdomen-samples">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel status-panel">
+      <div>
+        <p class="eyebrow">SESSION STATUS</p>
+        <h3 id="session-status">Ready to begin</h3>
+        <p id="status-message" class="muted">
+          Check device readiness or start a session.
+        </p>
+      </div>
+      <div class="session-indicator" id="session-indicator">IDLE</div>
+    </section>
+
+    <section class="panel readiness-panel">
+      <p class="eyebrow">DEVICE READINESS</p>
+      <h3 id="readiness-result">Not checked yet</h3>
+      <p id="readiness-reason" class="muted">
+        Run the readiness check before starting if you want to assess camera suitability.
+      </p>
+    </section>
+
+    <footer>
+      <p>
+        Breathe & Focus is a wellness and technology demonstration, not a
+        medical device. Measurements depend on camera conditions and SDK output.
+      </p>
+      <p>Raw camera frames are not displayed as stored or recorded by this app.</p>
+    </footer>
+  </main>
+
+  <script src="./dist/renderer.bundle.js"></script>
+</body>
+</html>

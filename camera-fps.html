@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Independent Camera FPS Test</title>
+  <style>
+    body {
+      background: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    video {
+      width: 640px;
+      max-width: 100%;
+      background: black;
+      display: block;
+      margin-bottom: 20px;
+    }
+    pre {
+      background: #222;
+      padding: 15px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h2>Independent Camera FPS Test</h2>
+  <p>Testing the camera without SmartSpectra for 15 seconds.</p>
+
+  <video id="camera" autoplay muted playsinline></video>
+  <pre id="status">Starting camera...</pre>
+
+  <script>
+    async function startTest() {
+      const video = document.getElementById('camera');
+      const status = document.getElementById('status');
+      let stream;
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            deviceId: {
+              exact: 'c8611bd0742dd55063659f886dcbd24f98a3acda00b3004da4701151d83151de'
+            },
+            width: { exact: 640 },
+            height: { exact: 480 },
+            frameRate: { ideal: 30 }
+          }
+        });
+
+        video.srcObject = stream;
+        await video.play();
+
+        const track = stream.getVideoTracks()[0];
+
+        status.textContent =
+          'CAMERA SETTINGS\n' +
+          JSON.stringify(track.getSettings(), null, 2) +
+          '\n\nMeasuring actual delivered frames...';
+
+        let frames = 0;
+        let firstTimestamp = null;
+        let lastTimestamp = null;
+        let finished = false;
+
+        const startTime = performance.now();
+
+        function onFrame(now) {
+          if (finished) return;
+
+          if (firstTimestamp === null) firstTimestamp = now;
+          lastTimestamp = now;
+          frames++;
+
+          if (now - startTime >= 15000) {
+            finished = true;
+
+            const duration = (lastTimestamp - firstTimestamp) / 1000;
+            const fps = duration > 0 ? (frames - 1) / duration : 0;
+
+            status.textContent +=
+              '\n\nFINAL RESULTS' +
+              '\nFrames observed: ' + frames +
+              '\nMeasurement duration: ' + duration.toFixed(2) + ' seconds' +
+              '\nActual delivered FPS: ' + fps.toFixed(2);
+
+            status.textContent +=
+              '\n\nTrack settings after test:\n' +
+              JSON.stringify(track.getSettings(), null, 2);
+
+            stream.getTracks().forEach(track => track.stop());
+            return;
+          }
+
+          video.requestVideoFrameCallback(onFrame);
+        }
+
+        if (!video.requestVideoFrameCallback) {
+          throw new Error('Video frame measurement is not supported.');
+        }
+
+        video.requestVideoFrameCallback(onFrame);
+
+      } catch (error) {
+        if (stream) {
+          stream.getTracks().forEach(track => track.stop());
+        }
+        status.textContent = 'TEST ERROR\n' + error.name + ': ' + error.message;
+      }
+    }
+
+    startTest();
+  </script>
+</body>
+</html>
