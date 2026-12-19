@@ -119,6 +119,15 @@ An external test of the integrated webcam on December 18, 2026, reported:
 
 These figures describe the external webcam test only. They are not a measurement of sustained application or SmartSpectra processing performance. See the full [webcam benchmark report](reports/webcam/webcamtests-results.md).
 
+## Application Screenshots
+
+### Guided Breathing Exercise
+
+The independent guided breathing feature provides a visual breathing pace with a 4-second inhale and 6-second exhale cycle, plus a 2-minute countdown.
+
+![Breathe and Focus guided breathing interface](reports/webcam/main-interface.png)
+
+The exercise operates independently of the SmartSpectra camera measurement pipeline.
 ## Current limitations
 
 - Camera performance varies by device, lighting, drivers, and system load.
@@ -144,8 +153,8 @@ Breathe-and-Focus/
 ├── package.json
 └── reports/
     └── webcam/
-        └── webcamtests-results.md
-```
+        ├── main-interface.png
+        └── webcamtests-results.md```
 
 ## Security and privacy notes
 
