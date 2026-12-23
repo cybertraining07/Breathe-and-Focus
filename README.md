@@ -1,30 +1,37 @@
 # Breathe & Focus
 
-A desktop wellness and technology demonstration built with Electron and the SmartSpectra SDK. Breathe & Focus combines a camera-based breathing-signal experience with a separate guided breathing exercise. The camera experience displays a live preview and presents breathing measurements and signal feedback when the SDK provides them.
+**Pause. Breathe. Refocus.**
 
-> **Important:** Breathe & Focus is not a medical device. Guided breathing is a general wellness exercise, and camera-based measurements depend on camera conditions and SDK output. Neither should be used for diagnosis or treatment.
+Breathe & Focus is a desktop wellness demonstration built with Electron and the SmartSpectra SDK. It combines a camera-based breathing-signal experience with an independent guided breathing exercise.
+
+The application demonstrates how SmartSpectra can provide breathing-related measurements and signal feedback through a desktop application.
+
+> **Important:** Breathe & Focus is not a medical device. It is intended for general wellness and technology demonstration purposes only. Measurements are not intended for medical diagnosis or treatment.
 
 ## Features
 
-### Guided breathing exercise
+### 1. Camera-based breathing experience
 
-- Independent guided breathing session that does not require camera access or SmartSpectra processing.
-- Animated visual pacing: 4 seconds to inhale and 6 seconds to exhale, with no breath holds.
-- Two-minute session countdown.
-- Start, pause, resume, and stop/reset controls.
-- On-screen wellness guidance to breathe comfortably and stop if dizziness or discomfort occurs.
+- Electron desktop application.
+- Live camera preview.
+- SmartSpectra SDK integration.
+- Breathing-rate measurements when available.
+- Measurement confidence feedback.
+- Chest and abdominal sample information.
+- Camera validation and processing status.
+- SDK error feedback.
+- Camera and SDK diagnostic logging.
 
-The guided exercise provides pacing cues only. It does not detect, measure, or verify the user's actual breathing.
+### 2. Guided breathing exercise
 
-### Camera-based experience
+- Independent guided breathing session.
+- Four-second inhale and six-second exhale.
+- No breath holds.
+- Two-minute countdown.
+- Start, pause, resume, and stop controls.
+- Visual breathing guidance.
 
-- Electron desktop application with a dedicated main and renderer process.
-- Live camera preview with start, stop, and device-readiness controls.
-- SmartSpectra SDK integration for breathing metrics and processing events.
-- Display of breathing rate, measurement confidence, chest and abdominal sample counts, and signal status when data is available.
-- Camera validation and SDK error feedback.
-- Diagnostic logging for SDK events, frame submission, camera settings, and preview frame timing.
-- Independent camera test pages for manual performance checks.
+The guided exercise operates independently of camera measurements and does not detect or verify the user's actual breathing.
 
 ## Technology
 
@@ -34,14 +41,51 @@ The guided exercise provides pacing cues only. It does not detect, measure, or v
 - esbuild
 - dotenv
 
+## Camera configuration and performance
+
+The application uses the following camera capture configuration:
+
+| Setting | Value |
+|---|---|
+| Resolution | 640 × 480 |
+| Width constraint | Exact |
+| Height constraint | Exact |
+| Target frame rate | 30 FPS |
+| Minimum requested frame rate | 27 FPS |
+
+### SmartSpectra frame-rate issue resolved
+
+During development, the application encountered SmartSpectra error 14:
+
+`SmartSpectra stopped because the frame rate stayed too low to measure reliably.`
+
+Testing identified that the original 1280 × 720 camera configuration was unsuitable for reliable frame delivery through the Electron SDK pipeline on the tested system.
+
+The camera capture request was changed to 640 × 480.
+
+After this change, the application successfully started a SmartSpectra session and produced a stable breathing-rate measurement.
+
+A successful test produced:
+
+| Measurement | Observed result |
+|---|---|
+| Camera preview | 640 × 480 |
+| Camera preview frame rate | 30 FPS |
+| Breathing rate | 16.7 breaths/min |
+| Measurement confidence | 59% |
+| Measurement stability | Stable |
+| Validation | 0 — Hold still and record |
+
+These are observed demonstration results, not guaranteed performance across all devices.
+
 ## Requirements
 
 - Windows, macOS, or Linux desktop environment supported by Electron.
 - Node.js and npm.
-- A compatible camera for the camera-based experience.
-- A valid SmartSpectra API key for SDK functionality.
+- Compatible camera for the camera-based experience.
+- Valid SmartSpectra API key for SDK functionality.
 
-The current camera capture request targets an ideal resolution of 1280 × 720 and an ideal frame rate of 30 FPS. Actual negotiated settings depend on the camera, drivers, operating system, and SDK processing requirements. The guided breathing exercise can be used independently of the camera and API key.
+The guided breathing exercise can be used independently of the camera and SmartSpectra API key.
 
 ## Getting started
 
@@ -58,24 +102,25 @@ cd Breathe-and-Focus
 npm install
 ```
 
-### 3. Configure the API key
+### 3. Configure your SmartSpectra API key
 
-Copy the example environment file:
+Copy the example environment file.
 
-**PowerShell**
+**PowerShell:**
+
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Open `.env` and replace the placeholder with your SmartSpectra API key:
+Open `.env` and replace the placeholder:
 
 ```env
 SMARTSPECTRA_API_KEY=your_actual_api_key
 ```
 
-Keep the `.env` file private. It is excluded from Git by `.gitignore`. Do not commit or publish your API key.
+Keep `.env` private. It is excluded from Git through `.gitignore`.
 
-The guided breathing exercise does not require this API key.
+**Never commit or publish your API key.**
 
 ### 4. Start the application
 
@@ -88,55 +133,43 @@ The start command builds the renderer bundle and launches the Electron applicati
 ## Development commands
 
 | Command | Purpose |
-| --- | --- |
-| `npm start` | Build the renderer bundle and launch the desktop app |
-| `npm run build` | Bundle the renderer with esbuild |
-| `npm test` | Run the main-process JavaScript syntax check and build the renderer bundle |
+|---|---|
+| `npm start` | Build and launch the application |
+| `npm run build` | Build the renderer bundle |
+| `npm test` | Run the main-process syntax check and renderer build |
 
-Note: `npm test` currently performs a syntax check and build; it is not a unit-test suite.
+Note: `npm test` currently performs a syntax check and build. It is not a comprehensive automated unit-test suite.
 
 ## Camera diagnostics
 
-The repository includes standalone diagnostic pages:
+The repository includes standalone camera diagnostic pages:
 
-- `camera-test.html` — requests a camera stream, reports negotiated camera capabilities and settings, and measures delivered frames.
-- `camera-fps.html` — independently measures camera preview frame delivery over a timed interval.
-- `reports/webcam/webcamtests-results.md` — records an external webcam benchmark for reference.
+- `camera-test.html` — tests camera access, negotiated settings, and delivered frames.
+- `camera-fps.html` — independently measures camera preview frame delivery.
+- `reports/webcam/webcamtests-results.md` — records an external webcam benchmark.
 
-The renderer also records diagnostic events such as camera capabilities, negotiated settings, preview frame intervals, SDK frame-submission results, processing states, and validation feedback. Diagnostic output is written to the application console and, for main-process events, to `diagnostics.log`.
+The application also records diagnostic events related to camera settings, preview frame timing, SDK frame submission, processing states, and validation feedback.
 
-### External webcam benchmark
+Diagnostic output is written to the application console and, for main-process events, `diagnostics.log`.
 
-An external test of the integrated webcam on December 18, 2026, reported:
+## Application screenshot
 
-| Measurement | Result |
-| --- | --- |
-| Resolution | 1920 × 1080 (FHD) |
-| Frame rate | 20 FPS |
-| Megapixels | 2.07 MP |
-| Aspect ratio | 1.78 |
-| Quality rating | 853 |
+### Guided breathing exercise
 
-These figures describe the external webcam test only. They are not a measurement of sustained application or SmartSpectra processing performance. See the full [webcam benchmark report](reports/webcam/webcamtests-results.md).
-
-## Application Screenshots
-
-### Guided Breathing Exercise
-
-The independent guided breathing feature provides a visual breathing pace with a 4-second inhale and 6-second exhale cycle, plus a 2-minute countdown.
+The guided breathing feature provides a visual breathing pace with a four-second inhale and six-second exhale cycle.
 
 ![Breathe and Focus guided breathing interface](reports/webcam/main-interface.png)
 
-The exercise operates independently of the SmartSpectra camera measurement pipeline.
 ## Current limitations
 
-- Camera performance varies by device, lighting, drivers, and system load.
-- The requested camera resolution and frame rate are ideal constraints; the browser/Electron camera stack negotiates the actual settings.
-- Breathing rate and confidence remain unavailable until the SDK supplies measurements.
-- The guided breathing exercise provides timed visual instructions; it does not measure actual breathing.
-- The current device reports no built-in microphone or speaker in the external webcam benchmark. The app currently requests video only (`audio: false`).
-- The device-readiness control currently provides a session-start prompt; live camera validation is received after a session begins.
-- This project does not provide medical advice or clinically validated measurements.
+- Camera performance can vary with hardware, operating system, drivers, lighting, and system load.
+- Camera measurements depend on suitable positioning and signal quality.
+- Breathing-rate measurements and confidence are displayed when the SDK provides them.
+- A stable measurement is not guaranteed in every session.
+- The guided breathing exercise provides visual pacing only.
+- The application currently requests video without audio (`audio: false`).
+- Device readiness feedback is provided through the camera session and SDK validation process.
+- This application does not provide medical advice or clinically validated measurements.
 
 ## Repository structure
 
@@ -154,18 +187,20 @@ Breathe-and-Focus/
 └── reports/
     └── webcam/
         ├── main-interface.png
-        └── webcamtests-results.md```
+        └── webcamtests-results.md
+```
 
-## Security and privacy notes
+## Security and privacy
 
-- Electron renderer context isolation is enabled and Node.js integration is disabled.
-- Camera permission is handled by the Electron main process for the local application.
+- Electron context isolation is enabled.
+- Node.js integration is disabled in the renderer.
 - Camera access is requested when a camera session is started.
-- The app requests video without audio.
-- The guided breathing exercise runs locally in the renderer and does not request camera access.
-- Keep API credentials in the local `.env` file and never commit secrets.
+- The application requests video without audio.
+- The guided breathing exercise runs independently of camera access.
+- API credentials belong in the local `.env` file.
+- The `.env` file is excluded from Git.
 
-Review the SmartSpectra SDK's own data-handling and privacy documentation before using it with sensitive environments or users.
+Review the SmartSpectra SDK's own privacy and data-handling documentation before using the application with sensitive environments or users.
 
 ## License
 
