@@ -631,11 +631,11 @@ async function startSession() {
 
       cameraStream = await navigator.mediaDevices.getUserMedia({
   audio: false,
-  video: {
-    width: { ideal: 1280 },
-    height: { ideal: 720 },
-    frameRate: { ideal: 30, min: 27 }
-  }
+ video: {
+  width: { exact: 640 },
+  height: { exact: 480 },
+  frameRate: { ideal: 30, min: 27 }
+}
 });
 
     const track = cameraStream.getVideoTracks()[0];
