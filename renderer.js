@@ -1,4 +1,4 @@
-﻿
+
 import { SmartSpectraSDK, breathingMetrics } from '@smartspectra/node-sdk/renderer';
 import { decodeMetrics } from '@smartspectra/node-sdk/messages';
 
@@ -242,7 +242,7 @@ function createSdk(apiKey) {
   sdk = new SmartSpectraSDK({
     apiKey,
     requestedMetrics: [...breathingMetrics],
-    enableTelemetry: false,
+    enableTelemetry: true,
     logLevel: 0
   });
 
@@ -454,29 +454,14 @@ function createSdk(apiKey) {
     }
   });
 
-     sdk.on('metrics', (buffer, timestampUs) => {
-  try {
-    const decoded = decodeMetrics(buffer);
-    const breathing = decoded?.breathing;
-
-    logEvent('DECODED BREATHING DIAGNOSTIC', {
-      timestampUs,
-      topLevelFields: Object.keys(decoded || {}),
-      breathingFields: Object.keys(breathing || {}),
-      breathingRateSamples: breathing?.rate?.length ?? 0,
-      chestSamples: breathing?.upperTrace?.length ?? 0,
-      abdominalSamples: breathing?.lowerTrace?.length ?? 0,
-      latestAbdominalSample:
-        breathing?.lowerTrace?.length
-          ? breathing.lowerTrace[breathing.lowerTrace.length - 1]
-          : null
-    });
-
-    updateMetrics(decoded);
-  } catch (error) {
-    console.error('Metric decoding failed:', error);
-  }
-});
+    sdk.on('metrics', (buffer, timestampUs) => {
+    try {
+      const decoded = decodeMetrics(buffer);
+      updateMetrics(decoded);
+    } catch (error) {
+      console.error('Metric decoding failed:', error);
+    }
+  });
 
   sdk.on('error', (code, message, retryable) => {
     const detail =
@@ -573,18 +558,94 @@ function updateMetrics(metrics) {
   }
 }
 
-function checkReadiness() {
-  el.readinessResult.textContent =
-    'Renderer readiness check unavailable';
+async function checkReadiness() {
+  if (starting || running) return;
 
-  el.readinessReason.textContent =
-    'Start a session to receive camera validation and processing feedback.';
+  starting = true;
+  buttons();
 
-  status(
-    'Ready for camera testing',
-    'Start a session to check camera processing.',
-    'READY'
-  );
+  try {
+    status(
+      'Checking device readiness',
+      'Preparing the SmartSpectra device readiness assessment.',
+      'CHECKING'
+    );
+
+    logEvent('Device readiness check requested');
+
+    const config = await getConfig();
+
+    if (!config?.apiKey) {
+      throw new Error('SmartSpectra API key is missing.');
+    }
+
+    createSdk(config.apiKey);
+
+    // Release the custom renderer camera before the SDK opens
+    // its default camera for the readiness assessment.
+    releaseCamera();
+
+    logEvent('Calling sdk.checkDeviceReadiness');
+
+    const result = await sdk.checkDeviceReadiness();
+
+    const verdict = result?.verdict || 'unknown';
+    const reason =
+      result?.reason ||
+      result?.message ||
+      'No reason provided by SDK.';
+
+    const checkedAt = new Date().toLocaleString();
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    el.readinessResult.textContent =
+      `Verdict: ${verdict.toUpperCase()}`;
+
+    el.readinessReason.textContent =
+      `${reason}\nChecked: ${checkedAt} (${timeZone})`;
+
+    logEvent('DEVICE READINESS RESULT', {
+      verdict,
+      reason,
+      checkedAt,
+      timeZone,
+      result
+    });
+
+    status(
+      `Device readiness: ${verdict}`,
+      reason,
+      verdict === 'ready' ? 'READY' : 'CHECKED'
+    );
+
+  } catch (error) {
+    logEvent('DEVICE READINESS CHECK FAILED', {
+      message: error.message,
+      stack: error.stack
+    });
+
+    console.error('Device readiness check failed:', error);
+
+    el.readinessResult.textContent = 'Readiness check failed';
+    el.readinessReason.textContent =
+      error.message || String(error);
+
+    status(
+      'Readiness check failed',
+      error.message || String(error),
+      'ERROR'
+    );
+
+  } finally {
+    starting = false;
+    buttons();
+
+    logEvent('Device readiness routine finished', {
+      running,
+      starting,
+      needsReset
+    });
+  }
 }
 
 async function startSession() {

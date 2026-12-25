@@ -192,6 +192,10 @@ Breathe-and-Focus/
 
 ## Security and privacy
 
+- SmartSpectra SDK telemetry is enabled in the current configuration. Review Presage's SDK documentation for details about telemetry collection and transmission.
+- Camera frames are submitted to the SmartSpectra SDK for breathing-signal processing. The application does not intentionally save or record raw camera frames.
+- Diagnostic logs may contain SDK status, camera performance information, timestamps, and error details. Review these logs before sharing them publicly.
+
 - Electron context isolation is enabled.
 - Node.js integration is disabled in the renderer.
 - Camera access is requested when a camera session is started.

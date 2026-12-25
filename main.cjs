@@ -1,4 +1,4 @@
-﻿
+
 const { app, BrowserWindow, session, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -52,14 +52,15 @@ if (!apiKey || apiKey === 'your_api_key_here') {
       backgroundColor: '#101820',
       title: 'Breathe & Focus',
       webPreferences: {
-        preload: require.resolve('@smartspectra/node-sdk/preload'),
-        contextIsolation: true,
-        sandbox: true,
-        nodeIntegration: false
-      }
+      preload: require.resolve('@smartspectra/node-sdk/preload'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      backgroundThrottling: false
+    }
     });
 
-    bindSmartSpectraIpc(win);
+    bindSmartSpectraIpc(win, { logger: (level, msg) => writeDiagnostic('[SDK MAIN ' + level + '] ' + msg) });
 
     writeDiagnostic('Main process diagnostic listener installed');
 
